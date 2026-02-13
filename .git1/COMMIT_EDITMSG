@@ -1,1 +1,0 @@
-Increase maximum file size limit from 20MB to 600MB in configuration and file upload handling to accommodate larger file uploads.
