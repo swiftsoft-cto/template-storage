@@ -1,0 +1,47 @@
+{
+  "name": "storage",
+  "version": "1.0.0",
+  "description": "Microserviço Storage com NestJS + Prisma + PostgreSQL",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "npx nest build",
+    "start": "node dist/main.js",
+    "start:dev": "npx nest start --watch",
+    "start:debug": "npx nest start --debug --watch",
+    "start:prod": "node dist/main.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "nestjs",
+    "storage",
+    "microservice",
+    "prisma",
+    "postgresql"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.879.0",
+    "@aws-sdk/s3-request-presigner": "^3.879.0",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/config": "^4.0.2",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/platform-express": "^11.1.6",
+    "@prisma/client": "^6.15.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "mime-types": "^2.1.35",
+    "multer": "^2.0.2",
+    "sharp": "^0.34.3"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.10",
+    "@types/mime-types": "^2.1.4",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^24.3.1",
+    "@types/sharp": "^0.31.1",
+    "prisma": "^6.15.0",
+    "typescript": "^5.9.2"
+  }
+}

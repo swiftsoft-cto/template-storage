@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Gamificado - React (Aulas do Conhecimento)</title>
+
+    <!-- =========================
+         CSS (tema #efff5a e #093e30)
+         ========================= -->
+    <style>
+      :root {
+        --brand: #efff5a; /* amarelo */
+        --ink: #093e30; /* verde escuro */
+        --bg: #062a21;
+        --card: rgba(239, 255, 90, 0.12);
+        --card2: rgba(239, 255, 90, 0.18);
+        --muted: rgba(239, 255, 90, 0.75);
+        --danger: #ff4d4d;
+        --ok: #23c483;
+        --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--brand);
+        background: radial-gradient(
+            1100px 700px at 15% 15%,
+            rgba(239, 255, 90, 0.22),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 650px at 85% 20%,
+            rgba(35, 196, 131, 0.18),
+            transparent 50%
+          ),
+          radial-gradient(
+            900px 900px at 45% 95%,
+            rgba(239, 255, 90, 0.18),
+            transparent 55%
+          ),
+          linear-gradient(180deg, var(--bg), #041f19);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .app {
+        width: min(920px, 100%);
+        border: 1px solid rgba(239, 255, 90, 0.28);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        background: rgba(9, 62, 48, 0.35);
+        backdrop-filter: blur(10px);
+      }
+
+      header {
+        padding: 22px 22px 14px;
+        background: linear-gradient(
+          135deg,
+          rgba(239, 255, 90, 0.25),
+          rgba(9, 62, 48, 0.25)
+        );
+        border-bottom: 1px solid rgba(239, 255, 90, 0.22);
+      }
+
+      .title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0.4px;
+        color: var(--brand);
+      }
+
+      .subtitle {
+        margin: 6px 0 0;
+        color: rgba(239, 255, 90, 0.85);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid rgba(239, 255, 90, 0.3);
+        border-radius: 999px;
+        background: rgba(239, 255, 90, 0.12);
+        color: var(--brand);
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .pill strong {
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      .bar-wrap {
+        margin-top: 14px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        color: rgba(239, 255, 90, 0.85);
+        font-size: 12px;
+      }
+
+      .progress {
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(239, 255, 90, 0.12);
+        border: 1px solid rgba(239, 255, 90, 0.18);
+        overflow: hidden;
+      }
+
+      .progress > div {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--brand), #23c483);
+        border-radius: 999px;
+        transition: width 320ms ease;
+      }
+
+      main {
+        padding: 22px;
+      }
+
+      .card {
+        border: 1px solid rgba(239, 255, 90, 0.22);
+        border-radius: var(--radius);
+        background: linear-gradient(180deg, var(--card), rgba(9, 62, 48, 0.22));
+        padding: 18px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .q-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .q-title {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.35;
+      }
+
+      .tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tag {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(239, 255, 90, 0.28);
+        background: rgba(239, 255, 90, 0.1);
+        color: var(--brand);
+      }
+
+      .tag.dim {
+        background: rgba(9, 62, 48, 0.35);
+        border-color: rgba(239, 255, 90, 0.18);
+        color: rgba(239, 255, 90, 0.9);
+        font-weight: 650;
+      }
+
+      .answers {
+        display: grid;
+        gap: 10px;
+      }
+
+      .opt {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(239, 255, 90, 0.2);
+        background: rgba(239, 255, 90, 0.08);
+        cursor: pointer;
+        transition: transform 120ms ease, background 120ms ease,
+          border-color 120ms ease;
+        user-select: none;
+      }
+
+      .opt:hover {
+        transform: translateY(-1px);
+        background: rgba(239, 255, 90, 0.12);
+        border-color: rgba(239, 255, 90, 0.32);
+      }
+
+      .opt input {
+        margin-top: 2px;
+        accent-color: var(--brand);
+      }
+
+      .opt .txt {
+        color: rgba(239, 255, 90, 0.95);
+        line-height: 1.35;
+        font-size: 14px;
+      }
+
+      .tf-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid rgba(239, 255, 90, 0.32);
+        background: rgba(239, 255, 90, 0.12);
+        color: var(--brand);
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 120ms ease, background 120ms ease,
+          border-color 120ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: rgba(239, 255, 90, 0.16);
+        border-color: rgba(239, 255, 90, 0.45);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn.primary {
+        background: linear-gradient(90deg, rgba(239, 255, 90, 0.18), rgba(35, 196, 131, 0.16));
+        border-color: rgba(239, 255, 90, 0.42);
+      }
+
+      .btn.ghost {
+        background: rgba(9, 62, 48, 0.35);
+        border-color: rgba(239, 255, 90, 0.22);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-top: 4px;
+      }
+
+      .feedback {
+        border-radius: 14px;
+        padding: 12px 12px;
+        border: 1px solid rgba(239, 255, 90, 0.18);
+        background: rgba(9, 62, 48, 0.25);
+        color: rgba(239, 255, 90, 0.92);
+        display: grid;
+        gap: 8px;
+      }
+
+      .feedback.good {
+        border-color: rgba(35, 196, 131, 0.55);
+        background: rgba(35, 196, 131, 0.12);
+      }
+
+      .feedback.bad {
+        border-color: rgba(255, 77, 77, 0.5);
+        background: rgba(255, 77, 77, 0.08);
+      }
+
+      .feedback .line {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+
+      .feedback b {
+        color: var(--brand);
+      }
+
+      .result {
+        display: grid;
+        gap: 12px;
+        text-align: center;
+        padding: 22px;
+      }
+
+      .score-big {
+        font-size: 56px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        margin: 4px 0 0;
+        color: var(--brand);
+        text-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      .phrase {
+        color: rgba(239, 255, 90, 0.92);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .small {
+        color: rgba(239, 255, 90, 0.78);
+        font-size: 12px;
+      }
+
+      footer {
+        padding: 14px 22px 22px;
+        color: rgba(239, 255, 90, 0.7);
+        font-size: 12px;
+        border-top: 1px solid rgba(239, 255, 90, 0.16);
+      }
+
+      code.kbd {
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(239, 255, 90, 0.25);
+        background: rgba(239, 255, 90, 0.08);
+        color: rgba(239, 255, 90, 0.95);
+        font-weight: 800;
+      }
+
+      @media (max-width: 560px) {
+        .tf-grid {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          justify-content: stretch;
+        }
+        .actions .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app" id="app">
+      <header>
+        <div class="title-row">
+          <div>
+            <h1>Quiz Gamificado • React (baseado nas aulas do seu conhecimento)</h1>
+            <p class="subtitle">
+              20 questões alternando <b>múltipla escolha</b> e <b>verdadeiro/falso</b>. Pontuação total:
+              <b>0 a 100</b> (distribuída por dificuldade).
+            </p>
+          </div>
+          <div class="pill" title="Sua pontuação atual">
+            Pontos: <strong id="scoreNow">0</strong>/100
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="meta-row">
+            <div>
+              Questão <b id="qIndex">1</b> de <b id="qTotal">20</b>
+            </div>
+            <div>
+              Progresso: <b id="pct">0%</b>
+            </div>
+          </div>
+          <div class="progress" aria-label="Barra de progresso">
+            <div id="bar"></div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <div class="card" id="card">
+          <!-- render via JS -->
+        </div>
+      </main>
+
+      <footer>
+        Dica: responda com calma. Se errar, leia a explicação e volte depois.
+        Atalhos do curso citados: <code class="kbd">Ctrl+B</code> (toggle sidebar) e <code class="kbd">Ctrl+S</code> (salvar).
+      </footer>
+    </div>
+
+    <!-- =========================
+         JS (lógica do quiz + gamificação)
+         ========================= -->
+    <script>
+      /** Questões (20) — alternando MCQ e V/F
+       *  Pontos somam 100:
+       *  - 8 fáceis x 3 = 24
+       *  - 8 médias x 5 = 40
+       *  - 4 difíceis x 9 = 36
+       */
+      const questions = [
+        // 1 (MCQ) fácil 3
+        {
+          id: 1,
+          type: "mcq",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 6",
+          q: "Depois de entrar na pasta do projeto recém-criado, qual comando você executa para instalar as dependências do package.json?",
+          options: ["npm start", "npm install", "npm build", "git init"],
+          answer: 1,
+          explain: "O curso reforça que, após criar/acessar a pasta do projeto, você roda npm install para baixar as dependências."
+        },
+
+        // 2 (TF) fácil 3
+        {
+          id: 2,
+          type: "tf",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 9",
+          q: "A pasta public é ‘pública’: arquivos lá dentro podem ser acessados diretamente pela URL usando /nome-do-arquivo (ou /pasta/arquivo).",
+          answer: true,
+          explain: "A ideia apresentada é que tudo em public pode ser acessado via rota direta (ex.: /svg, /images/svg)."
+        },
+
+        // 3 (MCQ) fácil 3
+        {
+          id: 3,
+          type: "mcq",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 9",
+          q: "Qual extensão do VSCode foi indicada no curso para padronizar automaticamente a formatação do código?",
+          options: ["Live Server", "Preacher (Prettier)", "ESLint Only", "GitLens"],
+          answer: 1,
+          explain: "Na aula, é mostrada a instalação do “Preacher” (referindo-se ao Prettier) e configurações associadas."
+        },
+
+        // 4 (TF) fácil 3
+        {
+          id: 4,
+          type: "tf",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 12",
+          q: "Se você apagar um arquivo que ainda está sendo importado em algum lugar, é comum aparecer erro (ou até tela em branco) — e vale checar o terminal.",
+          answer: true,
+          explain: "O curso alerta que imports apontando para arquivos removidos geram erro; olhar o terminal ajuda a entender o problema."
+        },
+
+        // 5 (MCQ) fácil 3
+        {
+          id: 5,
+          type: "mcq",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 12",
+          q: "Quais extensões são mais usadas no curso para trabalhar com React + TypeScript?",
+          options: [".js e .jsx", ".ts e .tsx", ".css e .html", ".json e .md"],
+          answer: 1,
+          explain: "Foi explicado que TS é TypeScript e TSX é TypeScript com JSX (muito comum em componentes React)."
+        },
+
+        // 6 (TF) fácil 3
+        {
+          id: 6,
+          type: "tf",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 13",
+          q: "Na aula de CSS global, foi sugerido importar o CSS no próprio App (em vez de ‘poluir’ o main com imports que você não precisa).",
+          answer: true,
+          explain: "A aula mostra CSS global e comenta preferência de importar no App para manter o main mais limpo."
+        },
+
+        // 7 (MCQ) fácil 3
+        {
+          id: 7,
+          type: "mcq",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 7",
+          q: "Segundo o curso, o Vite é usado somente para React.",
+          options: ["Verdadeiro", "Falso"],
+          answer: 1,
+          explain: "Foi dito que o Vite não é usado apenas para React — dá para criar projetos de outras coisas, inclusive JS ‘vanilla’."
+        },
+
+        // 8 (TF) fácil 3
+        {
+          id: 8,
+          type: "tf",
+          difficulty: "Fácil",
+          points: 3,
+          lesson: "Aula 5",
+          q: "Na adaptação explicada no curso, a contagem alterna foco/descanso e o 8º passo é um descanso longo.",
+          answer: true,
+          explain: "A explicação mostra a sequência (foco, descanso, foco, descanso...) e menciona o 8º como descanso longo."
+        },
+
+        // 9 (MCQ) média 5
+        {
+          id: 9,
+          type: "mcq",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 6",
+          q: "Quais ferramentas foram listadas como base do ambiente usado no curso?",
+          options: [
+            "Python, PyCharm, Firefox e SVN",
+            "Node.js, VSCode, Git e Google Chrome",
+            "Java, Eclipse, Safari e Mercurial",
+            "PHP, Sublime, Opera e CVS"
+          ],
+          answer: 1,
+          explain: "Na aula de ambiente, o instrutor cita Node.js, VSCode, Git e Chrome como combo principal."
+        },
+
+        // 10 (TF) média 5
+        {
+          id: 10,
+          type: "tf",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 9",
+          q: "O comando git reset --hard (na forma apresentada) descarta alterações e volta para o estado de um commit anterior.",
+          answer: true,
+          explain: "A demonstração mostra que o reset hard remove as alterações e retorna ao estado anterior do repositório."
+        },
+
+        // 11 (MCQ) média 5
+        {
+          id: 11,
+          type: "mcq",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 12",
+          q: "Por que o instrutor remove imports antes de apagar arquivos (ex.: CSS ou App antigo)?",
+          options: [
+            "Para o Vite gerar menos arquivos no build",
+            "Para evitar erro por import apontando para arquivo que não existe",
+            "Para acelerar o Git push",
+            "Para melhorar performance do navegador"
+          ],
+          answer: 1,
+          explain: "A aula fala explicitamente: se você apagar arquivos importados, vai gerar erro; então remova o import primeiro."
+        },
+
+        // 12 (TF) média 5
+        {
+          id: 12,
+          type: "tf",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 13",
+          q: "CSS global (sem escopo) pode afetar qualquer elemento da página, dependendo dos seletores usados (ex.: body, h1).",
+          answer: true,
+          explain: "A aula de CSS global mostra que o arquivo pode aplicar estilos em qualquer parte da aplicação (body/h1 etc.)."
+        },
+
+        // 13 (MCQ) média 5
+        {
+          id: 13,
+          type: "mcq",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 9",
+          q: "No fluxo mostrado, qual comando envia as alterações para o repositório remoto (GitHub) no branch main?",
+          options: ["git pull origin main", "git push origin main", "git merge origin main", "git checkout origin main"],
+          answer: 1,
+          explain: "Foi apresentado o comando git push origin main para enviar commits ao remoto."
+        },
+
+        // 14 (TF) média 5
+        {
+          id: 14,
+          type: "tf",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 12",
+          q: "Um arquivo TS (TypeScript) é focado em tipagem; já um arquivo TSX é TypeScript que também contém JSX.",
+          answer: true,
+          explain: "A aula lista as extensões (JS/TS/JSX/TSX) e explica que TSX é usado quando há JSX no arquivo."
+        },
+
+        // 15 (MCQ) média 5
+        {
+          id: 15,
+          type: "mcq",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 13",
+          q: "Qual a diferença central apresentada entre CSS global e CSS Modules?",
+          options: [
+            "CSS global só funciona no Chrome",
+            "CSS Modules cria um escopo (CSS ‘por componente’), enquanto global pode aplicar em qualquer lugar",
+            "CSS Modules não permite classes, apenas ids",
+            "CSS global exige TypeScript"
+          ],
+          answer: 1,
+          explain: "A aula 13 compara: global sem escopo vs modules com escopo para um componente específico."
+        },
+
+        // 16 (TF) média 5
+        {
+          id: 16,
+          type: "tf",
+          difficulty: "Média",
+          points: 5,
+          lesson: "Aula 17",
+          q: "Na construção do tema (CSS), o instrutor comenta que o arquivo pode ficar grande e por isso separa ‘tema’ e ‘variáveis/configurações globais’.",
+          answer: true,
+          explain: "A aula descreve uso de variáveis para cores e a divisão do que é tema vs configurações globais."
+        },
+
+        // 17 (MCQ) difícil 9
+        {
+          id: 17,
+          type: "mcq",
+          difficulty: "Difícil",
+          points: 9,
+          lesson: "Aula 12",
+          q: "Você está criando um componente React que retorna JSX e quer tipagem. Qual extensão é a mais adequada, segundo a lógica apresentada?",
+          options: [".ts", ".tsx", ".js", ".json"],
+          answer: 1,
+          explain: "A aula indica que TSX é TypeScript com JSX — o formato típico para componentes React tipados."
+        },
+
+        // 18 (TF) difícil 9
+        {
+          id: 18,
+          type: "tf",
+          difficulty: "Difícil",
+          points: 9,
+          lesson: "Aula 13",
+          q: "Pelo que foi explicado, dá para ter uma estratégia ‘progressiva’: começar com CSS global e depois migrar partes para CSS Modules quando fizer sentido.",
+          answer: true,
+          explain: "A aula apresenta primeiro CSS global e diz que depois mostraria CSS Modules para escopo por componente."
+        },
+
+        // 19 (MCQ) difícil 9
+        {
+          id: 19,
+          type: "mcq",
+          difficulty: "Difícil",
+          points: 9,
+          lesson: "Aula 5",
+          q: "Na explicação do ciclo (adaptação do Pomodoro), qual alternativa descreve corretamente o padrão destacado?",
+          options: [
+            "Foco, foco, foco, foco e só então descanso",
+            "Foco/descanso alternados; e há um descanso longo em um marco específico da contagem",
+            "Descanso primeiro e depois foco",
+            "Somente descanso curto; não existe descanso longo"
+          ],
+          answer: 1,
+          explain: "O curso descreve alternância foco/descanso e um ponto em que acontece descanso longo (na explicação, o 8º)."
+        },
+
+        // 20 (TF) difícil 9
+        {
+          id: 20,
+          type: "tf",
+          difficulty: "Difícil",
+          points: 9,
+          lesson: "Aula 9",
+          q: "O curso mostra que, antes de ‘salvar no repositório’, você pode desfazer alterações e voltar ao estado anterior — e também reforça a importância de salvar arquivos (Ctrl+S) no editor.",
+          answer: true,
+          explain: "A demonstração fala sobre desfazer mudanças (reset hard) e comenta que muita gente esquece de salvar o arquivo no editor."
+        }
+      ];
+
+      // ====== Frases finais (0..100) ======
+      const finalPhrases = [
+        { min: 0, max: 29, text: "🧩 Hora de revisar: você já tem pontos de apoio, mas precisa reforçar fundamentos (ambiente, TS/TSX, Git e CSS)." },
+        { min: 30, max: 49, text: "🌱 Tá germinando! Você entendeu partes-chave, mas ainda tem tropeços. Releia as explicações e tente de novo." },
+        { min: 50, max: 69, text: "✅ Boa base! Você está no caminho certo. Agora foque em consolidar o porquê de cada prática." },
+        { min: 70, max: 89, text: "🚀 Mandou bem! Acertou bastante e mostra consistência. Próximo passo: aplicar isso em um mini-projeto." },
+        { min: 90, max: 100, text: "🏆 Monstro do React (nessa parte do curso)! Você domina o conteúdo cobrado aqui. Bora avançar para os próximos tópicos." }
+      ];
+
+      // ====== Estado ======
+      let idx = 0;
+      let score = 0;
+      let locked = false;
+
+      // ====== Elementos ======
+      const card = document.getElementById("card");
+      const scoreNow = document.getElementById("scoreNow");
+      const qIndexEl = document.getElementById("qIndex");
+      const qTotalEl = document.getElementById("qTotal");
+      const pctEl = document.getElementById("pct");
+      const barEl = document.getElementById("bar");
+
+      qTotalEl.textContent = questions.length;
+
+      function clamp(n, min, max) {
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function getProgressPercent() {
+        const p = Math.round(((idx) / questions.length) * 100);
+        return clamp(p, 0, 100);
+      }
+
+      function updateHeader() {
+        scoreNow.textContent = score;
+        qIndexEl.textContent = String(idx + 1);
+        const p = getProgressPercent();
+        pctEl.textContent = p + "%";
+        barEl.style.width = p + "%";
+      }
+
+      function difficultyBadge(d) {
+        if (d === "Fácil") return "Fácil";
+        if (d === "Média") return "Média";
+        return "Difícil";
+      }
+
+      function render() {
+        updateHeader();
+        locked = false;
+
+        const q = questions[idx];
+
+        const top = `
+          <div class="q-top">
+            <div>
+              <h2 class="q-title">${q.id}. ${escapeHtml(q.q)}</h2>
+            </div>
+            <div class="tags">
+              <span class="tag">${difficultyBadge(q.difficulty)} • ${q.points} pts</span>
+              <span class="tag dim">Fonte: ${escapeHtml(q.lesson)}</span>
+            </div>
+          </div>
+        `;
+
+        let answersHtml = "";
+
+        if (q.type === "mcq") {
+          answersHtml = `
+            <div class="answers" role="radiogroup" aria-label="Alternativas">
+              ${q.options
+                .map(
+                  (opt, i) => `
+                  <label class="opt">
+                    <input type="radio" name="opt" value="${i}" />
+                    <div class="txt"><b>${String.fromCharCode(65 + i)}.</b> ${escapeHtml(opt)}</div>
+                  </label>
+                `
+                )
+                .join("")}
+            </div>
+          `;
+        } else {
+          answersHtml = `
+            <div class="tf-grid" aria-label="Verdadeiro ou Falso">
+              <button class="btn" data-tf="true">Verdadeiro</button>
+              <button class="btn" data-tf="false">Falso</button>
+            </div>
+          `;
+        }
+
+        const actions = `
+          <div class="actions">
+            <button class="btn ghost" id="skipBtn" title="Não soma pontos">Pular</button>
+            <button class="btn primary" id="confirmBtn">Confirmar</button>
+          </div>
+        `;
+
+        card.innerHTML = top + answersHtml + `<div id="feedbackSlot"></div>` + actions;
+
+        // handlers
+        document.getElementById("skipBtn").addEventListener("click", () => {
+          if (locked) return;
+          showFeedback(false, null, true);
+        });
+
+        const confirmBtn = document.getElementById("confirmBtn");
+
+        if (q.type === "mcq") {
+          confirmBtn.addEventListener("click", () => {
+            if (locked) return;
+
+            const picked = getPickedRadio();
+            if (picked === null) {
+              toast("Escolha uma alternativa antes de confirmar 😉");
+              return;
+            }
+
+            const correct = Number(picked) === q.answer;
+            showFeedback(correct, picked, false);
+          });
+        } else {
+          // TF: permite clicar direto para selecionar e confirmar
+          const tfButtons = card.querySelectorAll("[data-tf]");
+          let selected = null;
+
+          tfButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              if (locked) return;
+              selected = btn.getAttribute("data-tf") === "true";
+              tfButtons.forEach((b) => b.classList.remove("primary"));
+              btn.classList.add("primary");
+            });
+          });
+
+          confirmBtn.addEventListener("click", () => {
+            if (locked) return;
+            if (selected === null) {
+              toast("Escolha Verdadeiro ou Falso antes de confirmar 😉");
+              return;
+            }
+            const correct = selected === q.answer;
+            showFeedback(correct, selected, false);
+          });
+        }
+      }
+
+      function getPickedRadio() {
+        const el = card.querySelector('input[name="opt"]:checked');
+        return el ? el.value : null;
+      }
+
+      function disableInputs() {
+        const inputs = card.querySelectorAll("input, button[data-tf], label.opt");
+        inputs.forEach((el) => {
+          if (el.tagName === "LABEL") {
+            el.style.pointerEvents = "none";
+            el.style.opacity = "0.85";
+          } else {
+            el.disabled = true;
+          }
+        });
+      }
+
+      function showFeedback(correct, picked, skipped) {
+        locked = true;
+        disableInputs();
+
+        const q = questions[idx];
+
+        let gained = 0;
+        if (!skipped && correct) {
+          gained = q.points;
+          score += gained;
+        }
+
+        scoreNow.textContent = score;
+
+        const fb = document.getElementById("feedbackSlot");
+
+        const your =
+          q.type === "mcq"
+            ? (picked === null ? "—" : `${String.fromCharCode(65 + Number(picked))}`)
+            : (picked === null ? "—" : (picked ? "Verdadeiro" : "Falso"));
+
+        const right =
+          q.type === "mcq"
+            ? `${String.fromCharCode(65 + Number(q.answer))}`
+            : (q.answer ? "Verdadeiro" : "Falso");
+
+        const header = skipped
+          ? `<b>⏭️ Pulou</b> (0 pts)`
+          : correct
+            ? `<b>✅ Acertou!</b> (+${gained} pts)`
+            : `<b>❌ Errou</b> (+0 pts)`;
+
+        const cls = skipped ? "" : correct ? "good" : "bad";
+
+        fb.innerHTML = `
+          <div class="feedback ${cls}">
+            <div class="line">
+              <span>${header}</span>
+              <span><b>Sua resposta:</b> ${escapeHtml(String(your))} • <b>Correta:</b> ${escapeHtml(String(right))}</span>
+            </div>
+            <div class="line">
+              <span><b>Explicação:</b> ${escapeHtml(q.explain)}</span>
+            </div>
+            <div class="actions" style="margin-top:6px;">
+              <button class="btn primary" id="nextBtn">${idx === questions.length - 1 ? "Ver resultado" : "Próxima"}</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+          if (idx < questions.length - 1) {
+            idx += 1;
+            render();
+          } else {
+            renderResult();
+          }
+        });
+
+        // atualiza barra após responder
+        const p = Math.round(((idx + 1) / questions.length) * 100);
+        pctEl.textContent = p + "%";
+        barEl.style.width = p + "%";
+      }
+
+      function renderResult() {
+        // força header no fim
+        qIndexEl.textContent = String(questions.length);
+        pctEl.textContent = "100%";
+        barEl.style.width = "100%";
+        scoreNow.textContent = score;
+
+        const phrase = finalPhrases.find((f) => score >= f.min && score <= f.max)?.text
+          ?? "Fechou!";
+
+        card.innerHTML = `
+          <div class="result">
+            <div class="tag dim" style="justify-self:center;">Fim do jogo</div>
+            <div class="score-big">${score}</div>
+            <div class="phrase">${escapeHtml(phrase)}</div>
+            <div class="small">Pontuação total possível: 100 • Você pode repetir para melhorar.</div>
+
+            <div class="actions" style="justify-content:center; margin-top:8px;">
+              <button class="btn primary" id="restartBtn">Jogar novamente</button>
+              <button class="btn ghost" id="reviewBtn">Ver gabarito rápido</button>
+            </div>
+
+            <div id="gabarito" style="display:none; text-align:left; margin-top:10px;"></div>
+          </div>
+        `;
+
+        document.getElementById("restartBtn").addEventListener("click", () => {
+          idx = 0;
+          score = 0;
+          render();
+        });
+
+        document.getElementById("reviewBtn").addEventListener("click", () => {
+          const box = document.getElementById("gabarito");
+          const shown = box.style.display === "block";
+          box.style.display = shown ? "none" : "block";
+          if (!shown) {
+            box.innerHTML = `
+              <div class="feedback" style="margin-top:8px;">
+                <div style="font-weight:900; margin-bottom:6px;">📌 Gabarito rápido (com aula fonte)</div>
+                <ol style="margin:0; padding-left:18px; display:grid; gap:6px;">
+                  ${questions.map((q) => {
+                    const right = q.type === "mcq"
+                      ? `${String.fromCharCode(65 + Number(q.answer))}`
+                      : (q.answer ? "Verdadeiro" : "Falso");
+                    return `<li><b>${q.id}.</b> ${escapeHtml(right)} — <span style="opacity:.9">${escapeHtml(q.lesson)}</span></li>`;
+                  }).join("")}
+                </ol>
+              </div>
+            `;
+          }
+        });
+      }
+
+      function toast(msg) {
+        const existing = document.getElementById("toast");
+        if (existing) existing.remove();
+
+        const el = document.createElement("div");
+        el.id = "toast";
+        el.textContent = msg;
+        el.style.position = "fixed";
+        el.style.left = "50%";
+        el.style.bottom = "18px";
+        el.style.transform = "translateX(-50%)";
+        el.style.padding = "12px 14px";
+        el.style.borderRadius = "999px";
+        el.style.border = "1px solid rgba(239,255,90,.32)";
+        el.style.background = "rgba(9,62,48,.72)";
+        el.style.color = "rgba(239,255,90,.95)";
+        el.style.boxShadow = "0 12px 30px rgba(0,0,0,.35)";
+        el.style.fontWeight = "800";
+        el.style.zIndex = "9999";
+        document.body.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 220ms ease";
+          setTimeout(() => el.remove(), 260);
+        }, 1600);
+      }
+
+      // segurança básica para strings
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      // start
+      render();
+    </script>
+  </body>
+</html>

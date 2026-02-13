@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StorageDriver {
+  local
+  s3
+}
+
+model File {
+  id           String        @id @default(uuid())
+  driver       StorageDriver
+  bucket       String?
+  key          String        @unique   // caminho/objKey (S3 ou local)
+  path         String?                   // caminho absoluto (local)
+  originalName String
+  mimeType     String
+  size         Int
+  etag         String?
+  checksum     String?                   // sha256
+  metadata     Json?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}

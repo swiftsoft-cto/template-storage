@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz React (Aulas 32, 34, 35, 36, 37, 38, 39, 46, 49)</title>
+    <link rel="stylesheet" href="./styles.css" />
+
+
+    <style>
+        :root {
+            --bg: #efff5a;
+            --ink: #093e30;
+            --ink-2: rgba(9, 62, 48, 0.85);
+            --ink-3: rgba(9, 62, 48, 0.7);
+            --card: rgba(255, 255, 255, 0.65);
+            --card-strong: rgba(255, 255, 255, 0.85);
+            --stroke: rgba(9, 62, 48, 0.18);
+            --shadow: 0 12px 30px rgba(9, 62, 48, 0.18);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Helvetica Neue", Helvetica;
+            background: radial-gradient(1200px 800px at 10% 0%, rgba(255, 255, 255, 0.65), transparent),
+                radial-gradient(1200px 800px at 90% 0%, rgba(9, 62, 48, 0.08), transparent),
+                var(--bg);
+            color: var(--ink);
+        }
+
+        .topbar {
+            padding: 28px 18px 10px;
+            display: grid;
+            gap: 16px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .brand h1 {
+            margin: 10px 0 6px;
+            font-size: clamp(1.3rem, 3vw, 2.1rem);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--ink-2);
+        }
+
+        .note {
+            margin: 10px 0 0;
+            color: var(--ink-3);
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: var(--bg);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.02em;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .hud-item {
+            background: var(--card);
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            padding: 10px 12px;
+            box-shadow: 0 8px 18px rgba(9, 62, 48, 0.08);
+        }
+
+        .hud-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--ink-3);
+        }
+
+        .hud-value {
+            display: block;
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 14px 18px 48px;
+        }
+
+        .card {
+            background: var(--card-strong);
+            border: 1px solid var(--stroke);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .bullets {
+            margin: 12px 0 0;
+            padding-left: 20px;
+        }
+
+        .bullets li {
+            margin: 6px 0;
+            color: var(--ink-2);
+        }
+
+        .bullets.small {
+            font-size: 0.95rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.08s ease, opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn.primary {
+            background: var(--ink);
+            color: var(--bg);
+            border-color: rgba(9, 62, 48, 0.25);
+        }
+
+        .btn.primary:hover {
+            background: rgba(9, 62, 48, 0.92);
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .qhead {
+            display: flex;
+            gap: 14px;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .qmeta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(9, 62, 48, 0.1);
+            border: 1px solid rgba(9, 62, 48, 0.18);
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .pill.outline {
+            background: transparent;
+        }
+
+        .lesson {
+            margin: 10px 0 0;
+            color: var(--ink-3);
+            font-weight: 700;
+        }
+
+        .progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 240px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            flex: 1;
+            background: rgba(9, 62, 48, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(9, 62, 48, 0.16);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--ink);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .progress-text {
+            font-weight: 900;
+            color: var(--ink-2);
+            width: 48px;
+            text-align: right;
+        }
+
+        .qtext {
+            margin: 16px 0 10px;
+        }
+
+        .options {
+            margin-top: 8px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(9, 62, 48, 0.18);
+            background: rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.08s ease;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .option:active {
+            transform: scale(0.99);
+        }
+
+        .option input {
+            margin-top: 3px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            border-radius: 14px;
+            padding: 12px;
+            border: 1px solid rgba(9, 62, 48, 0.18);
+            background: rgba(255, 255, 255, 0.55);
+            display: grid;
+            gap: 8px;
+        }
+
+        .feedback.good {
+            border-color: rgba(35, 196, 131, 0.55);
+            background: rgba(35, 196, 131, 0.12);
+        }
+
+        .feedback.bad {
+            border-color: rgba(255, 77, 77, 0.5);
+            background: rgba(255, 77, 77, 0.08);
+        }
+
+        .feedback .line {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: rgba(9, 62, 48, 0.85);
+            font-size: 0.95rem;
+        }
+
+        .feedback b {
+            color: rgba(9, 62, 48, 0.98);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 860px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scorebox,
+        .rankbox {
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(9, 62, 48, 0.18);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .scorebig {
+            font-size: 3rem;
+            font-weight: 1000;
+            line-height: 1;
+            margin: 6px 0 10px;
+        }
+
+        .scoremax {
+            font-size: 1.2rem;
+            color: var(--ink-3);
+            margin-left: 6px;
+        }
+
+        .finalmsg {
+            margin: 6px 0 14px;
+            color: var(--ink-2);
+            font-weight: 800;
+        }
+
+        .mini {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .mini .k {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--ink-3);
+        }
+
+        .mini .v {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .review {
+            margin-top: 14px;
+        }
+
+        .review-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(9, 62, 48, 0.18);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .review-item h4 {
+            margin: 0 0 6px;
+        }
+
+        .review-item .meta {
+            color: var(--ink-3);
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .review-item .good {
+            color: #0b6b51;
+            font-weight: 900;
+        }
+
+        .review-item .bad {
+            color: #a82626;
+            font-weight: 900;
+        }
+
+        .review-item .exp {
+            color: var(--ink-2);
+            margin-top: 6px;
+        }
+
+        .footer {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 18px 22px;
+            color: var(--ink-3);
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(9, 62, 48, 0.2);
+            background: rgba(255, 255, 255, 0.55);
+            font-weight: 900;
+        }
+
+        .chip.dark {
+            background: rgba(9, 62, 48, 0.92);
+            color: var(--bg);
+            border-color: rgba(9, 62, 48, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="badge">React Quiz</span>
+            <h1>Desafio: Footer, useState, Tema e Context</h1>
+            <p class="subtitle">
+                20 questões • Alternando Múltipla Escolha e Verdadeiro/Falso • Total: <strong>100 pontos</strong>
+            </p>
+            <p class="note">
+                Conteúdo: <strong>Aulas 32, 34, 35, 36, 37, 38, 39, 46 e 49</strong>.
+            </p>
+        </div>
+
+        <div class="hud" aria-label="Painel de progresso">
+            <div class="hud-item">
+                <span class="hud-label">Progresso</span>
+                <span id="hudProgress" class="hud-value">0/20</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Pontuação</span>
+                <span id="hudScore" class="hud-value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Pontos restantes</span>
+                <span id="hudRemaining" class="hud-value">100</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- START -->
+        <section id="startScreen" class="card">
+            <h2>Como funciona</h2>
+            <ul class="bullets">
+                <li>Responda as 20 perguntas (alternando ME e V/F).</li>
+                <li>As perguntas têm dificuldade e pontos diferentes (somam 100).</li>
+                <li>No final, você recebe um ranking com frase conforme sua pontuação.</li>
+            </ul>
+
+            <div class="actions">
+                <button id="btnStart" class="btn primary">Começar</button>
+                <button id="btnReset" class="btn ghost" disabled>Reiniciar</button>
+            </div>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quizScreen" class="card hidden" aria-live="polite">
+            <div class="qhead">
+                <div>
+                    <div class="qmeta">
+                        <span id="qNumber" class="pill">Questão 1/20</span>
+                        <span id="qType" class="pill outline">Múltipla escolha</span>
+                        <span id="qDifficulty" class="pill">Fácil</span>
+                        <span id="qPoints" class="pill">+3</span>
+                    </div>
+                    <p id="qLesson" class="lesson">Fonte: Aula XX</p>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <span id="progressPct" class="progress-text">0%</span>
+                </div>
+            </div>
+
+            <h2 id="qText" class="qtext">Texto da pergunta</h2>
+
+            <form id="optionsForm" class="options" autocomplete="off"></form>
+
+            <div id="feedbackSlot"></div>
+
+            <div class="nav">
+                <button id="btnNext" class="btn primary" disabled>Próxima</button>
+            </div>
+        </section>
+
+        <!-- RESULT -->
+        <section id="resultScreen" class="card hidden">
+            <h2>Resultado</h2>
+
+            <div class="result-grid">
+                <div class="scorebox">
+                    <div class="scorebig">
+                        <span id="finalScore">0</span><span class="scoremax">/100</span>
+                    </div>
+                    <p id="finalMsg" class="finalmsg">...</p>
+                    <div class="mini">
+                        <div><span class="k">Acertos</span><span id="finalHits" class="v">0</span></div>
+                        <div><span class="k">Erros</span><span id="finalMisses" class="v">0</span></div>
+                    </div>
+
+                    <div class="actions">
+                        <button id="btnReview" class="btn primary">Ver revisão</button>
+                        <button id="btnRestart" class="btn ghost">Jogar de novo</button>
+                    </div>
+                </div>
+
+                <div class="rankbox">
+                    <h3>Ranking (frases prontas)</h3>
+                    <ul class="bullets small">
+                        <li><strong>0–20:</strong> "Ainda aquecendo… volta nas aulas e tenta de novo!"</li>
+                        <li><strong>21–40:</strong> "Boa! Já pegou o ritmo — mais uma revisão e você dispara."</li>
+                        <li><strong>41–60:</strong> "Tá sólido! Você já entende a estrutura, falta lapidar detalhes."
+                        </li>
+                        <li><strong>61–80:</strong> "Mandou bem! Bem perto do nível 'produção'."</li>
+                        <li><strong>81–100:</strong> "Insano! Você tá pronto pra refatorar esse projeto no automático."
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <section id="reviewSection" class="review hidden">
+                <h3>Revisão (gabarito + explicação)</h3>
+                <div id="reviewList" class="review-list"></div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>
+            Tema: <span class="chip">#efff5a</span> e <span class="chip dark">#093e30</span> •
+            Quiz offline (HTML/CSS/JS puros)
+        </p>
+    </footer>
+
+    <script>
+        /**
+         * Quiz: Aulas 32, 34, 35, 36, 37, 38, 39, 46, 49
+         * Tipos: mcq (múltipla escolha), tf (verdadeiro/falso)
+         * Pontuação: 8 Fáceis (3) + 8 Médios (5) + 4 Difíceis (9) = 100
+         */
+        const questions = [
+            // 1 (MCQ) - Fácil 3 — Gabarito: b
+            {
+                id: 1,
+                type: "mcq",
+                lesson: "Aula 32 - Footer com CSS e ano dinâmico",
+                difficulty: "Fácil",
+                points: 3,
+                text: "No CSS do footer, qual é o comportamento do link (footer a) em relação ao text-decoration?",
+                options: [
+                    "Começa com underline e no hover vira none",
+                    "Começa com none e no hover vira underline",
+                    "Começa com line-through e no hover vira underline",
+                    "Começa com overline e no hover vira none",
+                ],
+                correctIndex: 1,
+                explanation: "Na Aula 32 o footer usa text-decoration: none no estado normal e underline no hover.",
+            },
+            // 2 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 2,
+                type: "tf",
+                lesson: "Aula 32 - Footer com CSS e ano dinâmico",
+                difficulty: "Fácil",
+                points: 3,
+                text: "O footer foi estilizado com display: flex, flex-direction: column e um gap para espaçar os elementos.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 32 aplica flex, flex-direction: column e gap no footer para organizar e espaçar os elementos.",
+            },
+            // 3 (MCQ) - Médio 5 — Gabarito: d
+            {
+                id: 3,
+                type: "mcq",
+                lesson: "Aula 34 - useState: prevState, múltiplas chamadas e lazy init",
+                difficulty: "Médio",
+                points: 5,
+                text: "Quando você depende do valor anterior de um estado para atualizar (ex.: somar +1), qual abordagem é a recomendada?",
+                options: [
+                    "setNumero(numero + 1) sempre, sem exceção",
+                    "Atualizar diretamente a variável com numero++",
+                    "Usar useRef no lugar de useState",
+                    "Usar função no setter: setNumero(prev => prev + 1)",
+                ],
+                correctIndex: 3,
+                explanation: "A Aula 34 recomenda usar o updater com função (prev => prev + 1) para garantir que a atualização use o valor mais recente, especialmente com múltiplas chamadas ou batching.",
+            },
+            // 4 (TF) - Fácil 3 — Gabarito: F
+            {
+                id: 4,
+                type: "tf",
+                lesson: "Aula 34 - useState: prevState, múltiplas chamadas e lazy init",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Se você chamar setNumero(numero + 1) várias vezes seguidas no mesmo handler, o estado vai atualizando imediatamente a cada chamada, ainda antes do re-render.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 1,
+                explanation: "Não. O React faz batching: todas as chamadas usam o mesmo valor de 'numero' e o estado só é atualizado uma vez na próxima renderização.",
+            },
+            // 5 (MCQ) - Médio 5 — Gabarito: a
+            {
+                id: 5,
+                type: "mcq",
+                lesson: "Aula 34 - useState: prevState, múltiplas chamadas e lazy init",
+                difficulty: "Médio",
+                points: 5,
+                text: "Lazy initialization no useState (passar uma função como valor inicial) serve principalmente para:",
+                options: [
+                    "Executar uma inicialização custosa apenas na primeira renderização (evitando repetir cálculo em re-renders)",
+                    "Permitir múltiplos estados no mesmo componente sem re-render",
+                    "Impedir o Strict Mode de executar o componente duas vezes em dev",
+                    "Atualizar o estado de forma síncrona (sem batching)",
+                ],
+                correctIndex: 0,
+                explanation: "Lazy init (ex.: useState(() => computeExpensive())) evita recalcular o valor inicial em todo re-render; só roda na montagem.",
+            },
+            // 6 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 6,
+                type: "tf",
+                lesson: "Aula 35 - Tema do VSCode e Material Icon Theme",
+                difficulty: "Fácil",
+                points: 3,
+                text: "O tema do VSCode mostrado foi baseado no Dracula e foi citada a extensão Material Icon Theme para melhorar os ícones/pastinhas.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 35 menciona o tema baseado no Dracula e a extensão Material Icon Theme para ícones e pastas.",
+            },
+            // 7 (MCQ) - Médio 5 — Gabarito: c
+            {
+                id: 7,
+                type: "mcq",
+                lesson: "Aula 36 - Tema claro/escuro com atributo no HTML e CSS variables",
+                difficulty: "Médio",
+                points: 5,
+                text: "Na estratégia de tema com CSS puro, o que faz o tema claro ativar na página?",
+                options: [
+                    "Criar um arquivo CSS separado e importar condicionalmente",
+                    "Trocar classes no body com className=\"light\" sempre",
+                    "Definir um atributo no HTML/root (ex.: data-theme=\"light\") e inverter variáveis CSS com base nisso",
+                    "Usar apenas styled-components (obrigatório)",
+                ],
+                correctIndex: 2,
+                explanation: "A Aula 36 usa um atributo no root (ex.: data-theme=\"light\") e variáveis CSS que mudam conforme esse atributo.",
+            },
+            // 8 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 8,
+                type: "tf",
+                lesson: "Aula 36 - Tema claro/escuro com atributo no HTML e CSS variables",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Foi comentado que existem várias formas de fazer tema (CSS separado, classes, styled-components), mas a escolha do projeto foi usar CSS puro com variáveis e um atributo no HTML.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 36 explica que há várias opções e que o projeto optou por CSS puro com variáveis e atributo no HTML.",
+            },
+            // 9 (MCQ) - Médio 5 — Gabarito: b
+            {
+                id: 9,
+                type: "mcq",
+                lesson: "Aula 37 - Toggle de tema e o problema de efeito colateral",
+                difficulty: "Médio",
+                points: 5,
+                text: "Por que não é uma boa prática alterar document.documentElement.setAttribute(...) dentro da função do setState (ex.: dentro de setTheme) para aplicar o tema?",
+                options: [
+                    "Porque setAttribute não funciona em React",
+                    "Porque isso é efeito colateral num lugar onde a função deveria ser pura (React não monitora DOM manual)",
+                    "Porque documentElement sempre retorna null",
+                    "Porque isso impede a tipagem do TypeScript",
+                ],
+                correctIndex: 1,
+                explanation: "Alterar o DOM manualmente dentro do setState é efeito colateral; o React não monitora isso. O lugar correto é useEffect (ou similar).",
+            },
+            // 10 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 10,
+                type: "tf",
+                lesson: "Aula 37 - Toggle de tema e o problema de efeito colateral",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Foi observado que setState não é aplicado em tempo real; ele aguarda o ciclo de renderização para refletir a mudança no componente.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 37 deixa claro que setState agenda uma atualização e a mudança só aparece no próximo ciclo de render.",
+            },
+            // 11 (MCQ) - Médio 5 — Gabarito: d
+            {
+                id: 11,
+                type: "mcq",
+                lesson: "Aula 38 - Efeito colateral e introdução ao useEffect",
+                difficulty: "Médio",
+                points: 5,
+                text: "No contexto das aulas, efeito colateral foi explicado como:",
+                options: [
+                    "Qualquer função que retorna JSX",
+                    "Qualquer coisa que usa useState",
+                    "Uma mudança de variável local dentro do componente",
+                    "Algo que o React não está esperando / não está monitorando e que precisa de um lugar apropriado (ex.: useEffect)",
+                ],
+                correctIndex: 3,
+                explanation: "Efeito colateral é algo fora do fluxo que o React controla (ex.: alterar DOM, localStorage, subscriptions), e deve ir em useEffect.",
+            },
+            // 12 (TF) - Fácil 3 — Gabarito: F
+            {
+                id: 12,
+                type: "tf",
+                lesson: "Aula 38 - Efeito colateral e introdução ao useEffect",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Alterar o DOM manualmente (ex.: setAttribute no documentElement) dentro da função do setState é ok, porque o React monitora automaticamente essas mudanças externas.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 1,
+                explanation: "O React não monitora alterações manuais no DOM. Por isso esse tipo de efeito deve ser feito em useEffect (ou similar).",
+            },
+            // 13 (MCQ) - Médio 5 — Gabarito: a
+            {
+                id: 13,
+                type: "mcq",
+                lesson: "Aula 39 - Persistindo tema com localStorage + ícone dinâmico",
+                difficulty: "Médio",
+                points: 5,
+                text: "Ao ler o tema do localStorage, por que foi considerado importante tratar o retorno podendo ser null?",
+                options: [
+                    "Porque getItem pode retornar null, então é comum usar fallback (ex.: || 'dark')",
+                    "Porque localStorage só funciona no servidor (SSR)",
+                    "Porque localStorage sempre retorna número",
+                    "Porque getItem retorna um objeto e precisa de JSON.parse obrigatoriamente",
+                ],
+                correctIndex: 0,
+                explanation: "localStorage.getItem retorna string ou null; por isso se usa fallback (ex.: getItem('theme') || 'dark') para valor inicial seguro.",
+            },
+            // 14 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 14,
+                type: "tf",
+                lesson: "Aula 39 - Persistindo tema com localStorage + ícone dinâmico",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Na lógica do ícone: se o tema atual é light, o ícone exibido pode indicar a ação ir para dark (ex.: mostrar uma lua como próximo tema).",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 39 mostra que o ícone pode representar o próximo tema (ex.: lua quando está em light = ação de ir para dark).",
+            },
+            // 15 (MCQ) - Médio 5 — Gabarito: c
+            {
+                id: 15,
+                type: "mcq",
+                lesson: "Aula 39 - Persistindo tema com localStorage + ícone dinâmico",
+                difficulty: "Médio",
+                points: 5,
+                text: "Para evitar if/else trocando ícones de tema, foi sugerido criar:",
+                options: [
+                    "Um switch gigante com 20 casos",
+                    "Um array de strings e comparar com regex",
+                    "Um objeto tabela de consulta (ex.: NextThemeIcon) com chaves dark/light apontando para o ícone correto",
+                    "Um try/catch envolvendo o JSX",
+                ],
+                correctIndex: 2,
+                explanation: "A Aula 39 sugere um objeto de mapeamento (ex.: NextThemeIcon) com chaves dark/light para escolher o ícone sem vários if/else.",
+            },
+            // 16 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 16,
+                type: "tf",
+                lesson: "Aula 46 - Prop drilling: estado passando por muitos níveis",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Foi deixada uma regrinha: se um componente está basicamente só recebendo props e repassando para filho, pode ser um sinal de que Context ajudaria a evitar prop drilling.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 46 comenta que quando um componente só repassa props, Context pode ser uma boa solução para evitar prop drilling.",
+            },
+            // 17 (MCQ) - Médio 5 — Gabarito: b
+            {
+                id: 17,
+                type: "mcq",
+                lesson: "Aula 46 - Prop drilling: estado passando por muitos níveis",
+                difficulty: "Médio",
+                points: 5,
+                text: "Quando um clique dispara um setState que está no componente mais alto (ex.: App), o que acontece com os componentes que usam esse estado?",
+                options: [
+                    "Nada muda até recarregar a página",
+                    "Eles re-renderizam e refletem o novo estado automaticamente",
+                    "Só o componente do clique muda, o resto não re-renderiza nunca",
+                    "O estado é perdido, porque props não podem carregar estado",
+                ],
+                correctIndex: 1,
+                explanation: "Quando o estado no topo muda, os componentes que recebem esse estado via props re-renderizam e mostram o valor atualizado.",
+            },
+            // 18 (TF) - Fácil 3 — Gabarito: V
+            {
+                id: 18,
+                type: "tf",
+                lesson: "Aula 49 - Context + useState dentro do Provider",
+                difficulty: "Fácil",
+                points: 3,
+                text: "Foi demonstado que o valor consumido pelos componentes vem do value do Provider, e não do initial value passado no createContext.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 0,
+                explanation: "A Aula 49 deixa claro que o value do Provider sobrescreve o valor inicial do createContext; os consumidores recebem o value do Provider.",
+            },
+            // 19 (MCQ) - Difícil 9 — Gabarito: d
+            {
+                id: 19,
+                type: "mcq",
+                lesson: "Aula 49 - Context + useState dentro do Provider",
+                difficulty: "Difícil",
+                points: 9,
+                text: "Qual foi a ideia ao combinar Context com useState no Provider?",
+                options: [
+                    "Remover completamente useState da aplicação",
+                    "Trocar todo o CSS por styled-components",
+                    "Colocar o estado em variável global fora do React",
+                    "Manter o estado com useState no Provider e usar o Context para distribuir state e setState sem repassar props",
+                ],
+                correctIndex: 3,
+                explanation: "A Aula 49 mostra: o estado fica no Provider com useState, e o Context distribui state e setState para os filhos sem prop drilling.",
+            },
+            // 20 (TF) - Difícil 9 — Gabarito: F
+            {
+                id: 20,
+                type: "tf",
+                lesson: "Aula 49 - Context + useState dentro do Provider",
+                difficulty: "Difícil",
+                points: 9,
+                text: "Se um componente não estiver envolvido pelo Provider, ele ainda vai receber o value do Provider normalmente.",
+                options: ["Verdadeiro", "Falso"],
+                correctIndex: 1,
+                explanation: "Componentes fora da árvore do Provider não recebem o value; eles recebem o valor inicial do createContext (ou ficam sem acesso).",
+            },
+        ];
+
+        // --- UI refs
+        const startScreen = document.getElementById("startScreen");
+        const quizScreen = document.getElementById("quizScreen");
+        const resultScreen = document.getElementById("resultScreen");
+
+        const btnStart = document.getElementById("btnStart");
+        const btnReset = document.getElementById("btnReset");
+
+        const qNumber = document.getElementById("qNumber");
+        const qType = document.getElementById("qType");
+        const qDifficulty = document.getElementById("qDifficulty");
+        const qPoints = document.getElementById("qPoints");
+        const qLesson = document.getElementById("qLesson");
+        const qText = document.getElementById("qText");
+        const optionsForm = document.getElementById("optionsForm");
+        const btnNext = document.getElementById("btnNext");
+        const feedbackSlot = document.getElementById("feedbackSlot");
+
+        const progressFill = document.getElementById("progressFill");
+        const progressPct = document.getElementById("progressPct");
+
+        const hudProgress = document.getElementById("hudProgress");
+        const hudScore = document.getElementById("hudScore");
+        const hudRemaining = document.getElementById("hudRemaining");
+
+        const finalScore = document.getElementById("finalScore");
+        const finalMsg = document.getElementById("finalMsg");
+        const finalHits = document.getElementById("finalHits");
+        const finalMisses = document.getElementById("finalMisses");
+
+        const btnReview = document.getElementById("btnReview");
+        const btnRestart = document.getElementById("btnRestart");
+        const reviewSection = document.getElementById("reviewSection");
+        const reviewList = document.getElementById("reviewList");
+
+        // --- state
+        let current = 0;
+        const answers = new Array(questions.length).fill(null);
+        const revealed = new Array(questions.length).fill(false);
+        let score = 0;
+        let hits = 0;
+        const totalPoints = questions.reduce((acc, q) => acc + q.points, 0);
+
+        function typeLabel(t) {
+            return t === "mcq" ? "Múltipla escolha" : "Verdadeiro/Falso";
+        }
+
+        function difficultyPill(diff) {
+            return diff;
+        }
+
+        function updateHud() {
+            const quizVisible = !quizScreen.classList.contains("hidden");
+            const resultVisible = !resultScreen.classList.contains("hidden");
+            const progressNow = resultVisible ? questions.length : (quizVisible ? Math.min(current + 1, questions.length) : 0);
+
+            hudProgress.textContent = `${progressNow}/${questions.length}`;
+            hudScore.textContent = `${score}`;
+            hudRemaining.textContent = `${totalPoints - score}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function renderFeedback() {
+            const q = questions[current];
+            const user = answers[current];
+            if (user === null || !revealed[current]) {
+                feedbackSlot.innerHTML = "";
+                return;
+            }
+
+            const ok = user === q.correctIndex;
+            const cls = ok ? "good" : "bad";
+            const header = ok ? `<b>✅ Acertou!</b> (+${q.points} pts)` : `<b>❌ Errou</b> (+0 pts)`;
+
+            feedbackSlot.innerHTML = `
+                <div class="feedback ${cls}">
+                    <div class="line">
+                        <span>${header}</span>
+                        <span><b>Sua resposta:</b> ${escapeHtml(q.options[user])} • <b>Correta:</b> ${escapeHtml(q.options[q.correctIndex])}</span>
+                    </div>
+                    <div class="line">
+                        <span><b>Explicação:</b> ${escapeHtml(q.explanation)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuestion() {
+            const q = questions[current];
+
+            qNumber.textContent = `Questão ${current + 1}/${questions.length}`;
+            qType.textContent = typeLabel(q.type);
+            qDifficulty.textContent = difficultyPill(q.difficulty);
+            qPoints.textContent = `+${q.points}`;
+            qLesson.textContent = `Fonte: ${q.lesson}`;
+            qText.textContent = q.text;
+
+            const pct = Math.round(((current + 1) / questions.length) * 100);
+            progressFill.style.width = `${pct}%`;
+            progressPct.textContent = `${pct}%`;
+
+            optionsForm.innerHTML = "";
+            feedbackSlot.innerHTML = "";
+            q.options.forEach((opt, idx) => {
+                const id = `q${q.id}_opt${idx}`;
+                const label = document.createElement("label");
+                label.className = "option";
+                label.setAttribute("for", id);
+
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = `q${q.id}`;
+                input.id = id;
+                input.value = String(idx);
+                input.checked = answers[current] === idx;
+                input.disabled = revealed[current];
+
+                input.addEventListener("change", () => {
+                    if (revealed[current]) return;
+                    answers[current] = idx;
+                    btnNext.disabled = false;
+                    updateHud();
+                });
+
+                const span = document.createElement("span");
+                span.textContent = opt;
+
+                label.appendChild(input);
+                label.appendChild(span);
+                optionsForm.appendChild(label);
+            });
+
+            if (!revealed[current]) {
+                btnNext.textContent = "Confirmar";
+                btnNext.disabled = answers[current] === null;
+            } else {
+                btnNext.textContent = current === questions.length - 1 ? "Finalizar" : "Próxima";
+                btnNext.disabled = false;
+            }
+
+            updateHud();
+            renderFeedback();
+        }
+
+        function endMessage(score) {
+            if (score <= 20) return "Ainda aquecendo… volta nas aulas e tenta de novo!";
+            if (score <= 40) return "Boa! Já pegou o ritmo — mais uma revisão e você dispara.";
+            if (score <= 60) return "Tá sólido! Você já entende a estrutura, falta lapidar detalhes.";
+            if (score <= 80) return "Mandou bem! Bem perto do nível 'produção'.";
+            return "Insano! Você tá pronto pra refatorar esse projeto no automático.";
+        }
+
+        function renderResult() {
+            finalScore.textContent = String(score);
+            finalMsg.textContent = endMessage(score);
+            finalHits.textContent = `${hits}`;
+            finalMisses.textContent = `${questions.length - hits}`;
+
+            reviewList.innerHTML = "";
+            for (let i = 0; i < questions.length; i++) {
+                const q = questions[i];
+                const user = answers[i];
+                const ok = user === q.correctIndex;
+
+                const div = document.createElement("div");
+                div.className = "review-item";
+
+                const title = document.createElement("h4");
+                title.textContent = `Q${i + 1} • ${q.points} pts • ${q.difficulty} • ${q.lesson}`;
+                div.appendChild(title);
+
+                const meta = document.createElement("div");
+                meta.className = "meta";
+                meta.innerHTML = `<span class="${ok ? "good" : "bad"}">${ok ? "Correto" : "Errado"}</span> • Você marcou: <strong>${user === null ? "—" : q.options[user]
+                    }</strong> • Gabarito: <strong>${q.options[q.correctIndex]}</strong>`;
+                div.appendChild(meta);
+
+                const exp = document.createElement("div");
+                exp.className = "exp";
+                exp.textContent = q.explanation;
+                div.appendChild(exp);
+
+                reviewList.appendChild(div);
+            }
+        }
+
+        function show(el) { el.classList.remove("hidden"); }
+        function hide(el) { el.classList.add("hidden"); }
+
+        function startQuiz() {
+            current = 0;
+            answers.fill(null);
+            revealed.fill(false);
+            score = 0;
+            hits = 0;
+            hide(startScreen);
+            hide(resultScreen);
+            show(quizScreen);
+            btnReset.disabled = false;
+            renderQuestion();
+        }
+
+        function restartQuiz() {
+            current = 0;
+            answers.fill(null);
+            revealed.fill(false);
+            score = 0;
+            hits = 0;
+            hide(quizScreen);
+            hide(resultScreen);
+            show(startScreen);
+            btnReset.disabled = true;
+            reviewSection.classList.add("hidden");
+            updateHud();
+        }
+
+        btnStart.addEventListener("click", startQuiz);
+        btnReset.addEventListener("click", restartQuiz);
+
+        btnNext.addEventListener("click", () => {
+            if (answers[current] === null) return;
+
+            if (!revealed[current]) {
+                revealed[current] = true;
+                const q = questions[current];
+                const ok = answers[current] === q.correctIndex;
+                if (ok) {
+                    score += q.points;
+                    hits += 1;
+                }
+                updateHud();
+                renderQuestion();
+                return;
+            }
+
+            if (current === questions.length - 1) {
+                hide(quizScreen);
+                show(resultScreen);
+                reviewSection.classList.add("hidden");
+                renderResult();
+                updateHud();
+                return;
+            }
+
+            current++;
+            renderQuestion();
+        });
+
+        btnReview.addEventListener("click", () => {
+            reviewSection.classList.toggle("hidden");
+        });
+
+        btnRestart.addEventListener("click", () => {
+            startQuiz();
+        });
+
+        updateHud();
+    </script>
+</body>
+
+</html>

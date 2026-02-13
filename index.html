@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grades + Drag & Drop (JSON)</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            margin: 20px;
+            display: grid;
+            gap: 16px;
+            background: Canvas;
+            color: CanvasText;
+        }
+
+        .toolbar {
+            display: grid;
+            gap: 10px;
+            max-width: 1120px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid color-mix(in oklab, CanvasText 20%, transparent);
+            background: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+            color: CanvasText;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 13px;
+            line-height: 1.35;
+            resize: vertical;
+        }
+
+        button {
+            justify-self: start;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid color-mix(in oklab, CanvasText 25%, transparent);
+            background: color-mix(in oklab, CanvasText 10%, Canvas 90%);
+            color: CanvasText;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.05);
+        }
+
+        .error {
+            color: #ff5a5a;
+            font-weight: 700;
+            white-space: pre-wrap;
+        }
+
+        .hint {
+            font-size: 12px;
+            opacity: .85;
+            line-height: 1.3;
+        }
+
+        /* Layout geral: Paleta + Áreas */
+        .layout {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: 320px 1fr;
+            align-items: start;
+            max-width: 1400px;
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Paleta */
+        .palette {
+            border-radius: 14px;
+            border: 1px solid color-mix(in oklab, CanvasText 18%, transparent);
+            background: color-mix(in oklab, Canvas 94%, CanvasText 6%);
+            padding: 12px;
+            display: grid;
+            gap: 10px;
+            position: sticky;
+            top: 12px;
+        }
+
+        .palette h3 {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .palette-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .palette-item {
+            border-radius: 12px;
+            border: 1px solid color-mix(in oklab, CanvasText 18%, transparent);
+            background: color-mix(in oklab, Canvas 96%, CanvasText 4%);
+            padding: 10px;
+            cursor: grab;
+            user-select: none;
+            display: grid;
+            gap: 6px;
+        }
+
+        .palette-item:active {
+            cursor: grabbing;
+        }
+
+        .palette-item .pi-title {
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .palette-item .pi-meta {
+            opacity: .8;
+            font-size: 12px;
+        }
+
+        /* Áreas */
+        .areasWrap {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: 1fr;
+            align-items: start;
+        }
+
+        .area-card {
+            border-radius: 14px;
+            border: 1px solid color-mix(in oklab, CanvasText 18%, transparent);
+            background: color-mix(in oklab, Canvas 94%, CanvasText 6%);
+            padding: 12px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .area-header {
+            display: grid;
+            gap: 4px;
+        }
+
+        .area-title {
+            font-weight: 800;
+        }
+
+        .area-meta {
+            opacity: .8;
+            font-size: 12px;
+        }
+
+        /* Stage = onde dropa e move */
+        .stage {
+            position: relative;
+            width: max-content;
+            height: max-content;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid color-mix(in oklab, CanvasText 18%, transparent);
+            background: color-mix(in oklab, Canvas 95%, CanvasText 5%);
+        }
+
+        /* A grade (células) */
+        .grid {
+            display: grid;
+            width: max-content;
+            height: max-content;
+        }
+
+        .cell {
+            box-sizing: border-box;
+            border-right: 1px solid color-mix(in oklab, CanvasText 14%, transparent);
+            border-bottom: 1px solid color-mix(in oklab, CanvasText 14%, transparent);
+            background: color-mix(in oklab, Canvas 96%, CanvasText 4%);
+        }
+        
+        .cell.fractional {
+            background: color-mix(in oklab, Canvas 90%, CanvasText 10%);
+            opacity: 0.85;
+        }
+
+        /* Camada dos objetos */
+        .items-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            /* itens terão pointer-events: auto */
+        }
+
+        /* Objeto colocado */
+        .placed {
+            position: absolute;
+            border-radius: 10px;
+            border: 1px solid color-mix(in oklab, CanvasText 25%, transparent);
+            background: color-mix(in oklab, #60a5fa 30%, Canvas 70%);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, .18);
+            display: grid;
+            grid-template-rows: auto 1fr;
+            pointer-events: auto;
+            user-select: none;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .placed .bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            background: color-mix(in oklab, CanvasText 10%, transparent);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: grab;
+            min-width: 0;
+            position: relative;
+        }
+
+        .placed .bar > span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .placed:active .bar {
+            cursor: grabbing;
+        }
+
+        .placed .body {
+            padding: 6px 8px;
+            font-size: 12px;
+            opacity: .9;
+        }
+
+        .placed .menu-btn {
+            border: none;
+            background: transparent;
+            color: inherit;
+            opacity: .9;
+            cursor: pointer;
+            font-weight: 900;
+            padding: 0 6px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            min-width: 24px;
+            text-align: center;
+            position: relative;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .placed .menu-btn:hover {
+            background: color-mix(in oklab, CanvasText 12%, transparent);
+        }
+
+        .placed .menu {
+            position: absolute;
+            background: color-mix(in oklab, Canvas 100%, CanvasText 0%);
+            border: 1px solid color-mix(in oklab, CanvasText 25%, transparent);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            min-width: 140px;
+            z-index: 10000;
+            display: none;
+            overflow: hidden;
+            padding: 4px 0;
+        }
+
+        .placed .menu-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            border: none;
+            background: transparent;
+            color: inherit;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.15s ease;
+        }
+
+        .placed .menu-item:hover {
+            background: color-mix(in oklab, CanvasText 12%, transparent);
+        }
+
+        .placed .menu-item span:first-child {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .placed .menu-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .placed .menu-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        .drop-hint {
+            font-size: 12px;
+            opacity: .75;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <div class="hint">
+            ✅ JSON agora tem <code>areas</code> e <code>palette</code>.<br />
+            Arraste um item da paleta e solte em uma área. Depois você pode mover o objeto (drag) e deletar (✕).<br />
+            <b>Posicionamento pixel a pixel</b>: os objetos são posicionados exatamente onde você soltar, sem snap.
+        </div>
+
+        <textarea id="jsonInput" spellcheck="false">
+{
+  "areas": [
+    { "id": "A", "name": "Área A", "cell": "6px",  "grid": "40x20", "snap": true },
+    { "id": "B", "name": "Área B", "cell": "10px", "grid": "30x16", "snap": true }
+  ],
+  "palette": [
+    { "id": "obj1", "name": "Objeto 60x120", "size": "60x120", "color": "#60a5fa" },
+    { "id": "obj2", "name": "Objeto 80x80",   "size": "80x80", "color": "#34d399" },
+    { "id": "obj3", "name": "Objeto 30x200",  "size": "30x200", "color": "#f87171" }
+  ]
+}
+    </textarea>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="renderBtn">Renderizar</button>
+            <button id="clearBtn">Limpar Storage</button>
+        </div>
+
+        <div id="error" class="error" aria-live="polite"></div>
+    </div>
+
+    <div class="layout">
+        <aside class="palette">
+            <h3>Paleta de Objetos (arraste)</h3>
+            <div id="paletteList" class="palette-list"></div>
+            <div class="drop-hint">Dica: solte dentro de qualquer área. O layout é salvo automaticamente.</div>
+        </aside>
+
+        <main>
+            <div id="areasWrap" class="areasWrap"></div>
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_JSON_KEY = "gridAreasJson_v2";
+        const STORAGE_LAYOUT_KEY = "gridAreasLayout_v2"; // itens posicionados
+
+        // ---------- Storage ----------
+        function saveJsonToStorage(txt) {
+            try { localStorage.setItem(STORAGE_JSON_KEY, txt); } catch { }
+        }
+        function loadJsonFromStorage() {
+            try { return localStorage.getItem(STORAGE_JSON_KEY); } catch { return null; }
+        }
+        function saveLayoutToStorage(layoutObj) {
+            try { localStorage.setItem(STORAGE_LAYOUT_KEY, JSON.stringify(layoutObj)); } catch { }
+        }
+        function loadLayoutFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_LAYOUT_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch { return {}; }
+        }
+
+        // ---------- Parsers ----------
+        function parseGrid(str) {
+            const m = String(str).trim().toLowerCase().match(/^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)$/);
+            if (!m) throw new Error(`grid inválido: "${str}". Use "4x8", "40x20", etc.`);
+            const cols = Number(m[1]);
+            const rows = Number(m[2]);
+            if (cols <= 0 || rows <= 0) throw new Error(`grid precisa ser > 0: "${str}".`);
+            return { cols, rows };
+        }
+
+        function parseCellSize(str) {
+            const v = String(str).trim();
+            if (!/^\d+(\.\d+)?(px|rem|em|vh|vw|vmin|vmax|%)$/.test(v)) {
+                throw new Error(`cell inválido: "${str}". Exemplos: "6px", "10px".`);
+            }
+            return v;
+        }
+
+        // "60x120" -> { w:60, h:120 } (px)
+        function parsePxWH(str) {
+            const s = String(str).trim().toLowerCase().replace(/\s+/g, "");
+            const m = s.match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/);
+            if (!m) throw new Error(`size inválido: "${str}". Use "60x120".`);
+            const w = Number(m[1]);
+            const h = Number(m[2]);
+            if (w <= 0 || h <= 0) throw new Error(`size precisa ser > 0: "${str}".`);
+            return { w, h };
+        }
+
+        function cssSizeToPx(el, cssSize) {
+            // converte "6px" -> 6, "1rem" -> px baseado no browser
+            const tmp = document.createElement("div");
+            tmp.style.position = "absolute";
+            tmp.style.visibility = "hidden";
+            tmp.style.width = cssSize;
+            el.appendChild(tmp);
+            const px = tmp.getBoundingClientRect().width;
+            tmp.remove();
+            return px;
+        }
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function snapValue(v, step) {
+            if (!step || step <= 0) return v;
+            return Math.round(v / step) * step;
+        }
+
+        // ---------- Drag from palette (HTML5 DnD) ----------
+        function renderPalette(palette) {
+            const list = document.getElementById("paletteList");
+            list.innerHTML = "";
+
+            (palette || []).forEach(item => {
+                const { w, h } = parsePxWH(item.size);
+
+                const div = document.createElement("div");
+                div.className = "palette-item";
+                div.draggable = true;
+                div.dataset.paletteId = item.id;
+
+                div.innerHTML = `
+        <div class="pi-title">${item.name ?? item.id}</div>
+        <div class="pi-meta">${w}x${h} px</div>
+      `;
+
+                // aplica a cor na borda se fornecida
+                if (item.color) {
+                    div.style.borderColor = item.color;
+                    div.style.borderWidth = "2px";
+                    div.style.borderStyle = "solid";
+                }
+
+                div.addEventListener("dragstart", (ev) => {
+                    ev.dataTransfer.setData("text/paletteId", item.id);
+                    ev.dataTransfer.effectAllowed = "copy";
+                });
+
+                list.appendChild(div);
+            });
+        }
+
+        // ---------- Layout state ----------
+        // layout = { [areaId]: [ { id, paletteId, name, w, h, x, y } ] }
+        let LAYOUT = loadLayoutFromStorage();
+        let CURRENT_CONFIG = null;
+
+        function ensureAreaLayout(areaId) {
+            if (!LAYOUT[areaId]) LAYOUT[areaId] = [];
+        }
+
+        function newItemId() {
+            return "it_" + Math.random().toString(16).slice(2) + "_" + Date.now();
+        }
+
+        // ---------- Create placed items ----------
+        function createPlacedDiv({ areaId, layerEl, stageEl, cellPx, snap, item }) {
+            const div = document.createElement("div");
+            div.className = "placed";
+            div.dataset.itemId = item.id;
+            div.dataset.areaId = areaId;
+
+            div.style.width = item.w + "px";
+            div.style.height = item.h + "px";
+            div.style.left = item.x + "px";
+            div.style.top = item.y + "px";
+            
+            // aplica a cor na borda se fornecida
+            if (item.color) {
+                div.style.borderColor = item.color;
+                div.style.borderWidth = "2px";
+                div.style.borderStyle = "solid";
+            }
+
+            div.innerHTML = `
+      <div class="bar">
+        <span title="${item.name}">${item.name}</span>
+        <button class="menu-btn" title="Menu">⋮</button>
+      </div>
+      <div class="body">${item.w}x${item.h} px</div>
+    `;
+
+            // cria menu fora do objeto para evitar overflow hidden
+            const menu = document.createElement("div");
+            menu.className = "menu";
+            menu.style.display = "none"; // inicia oculto
+            menu.innerHTML = `
+          <button class="menu-item" data-action="rotate">
+            <span>↻</span>
+            <span>Girar</span>
+          </button>
+          <button class="menu-item" data-action="delete">
+            <span>✕</span>
+            <span>Remover</span>
+          </button>
+        `;
+            layerEl.appendChild(menu);
+
+            // menu
+            const menuBtn = div.querySelector(".menu-btn");
+            const bar = div.querySelector(".bar");
+
+            // posiciona o menu baseado na posição do botão
+            const updateMenuPosition = () => {
+                const btnRect = menuBtn.getBoundingClientRect();
+                const stageRect = stageEl.getBoundingClientRect();
+                
+                // força o menu a ser visível temporariamente para calcular dimensões
+                const originalDisplay = menu.style.display;
+                menu.style.display = "block";
+                menu.style.visibility = "hidden";
+                
+                const menuWidth = menu.offsetWidth || 120; // fallback para min-width
+                
+                // restaura o estado original
+                menu.style.display = originalDisplay;
+                menu.style.visibility = "";
+                
+                // posição relativa ao stage (alinhado à direita do botão, logo abaixo)
+                // tenta posicionar à direita do botão, mas se não couber, alinha à esquerda
+                let x = btnRect.right - stageRect.left - menuWidth;
+                if (x < 0) {
+                    x = btnRect.left - stageRect.left;
+                }
+                const y = btnRect.bottom - stageRect.top + 4;
+                
+                menu.style.left = x + "px";
+                menu.style.top = y + "px";
+            };
+
+            // fecha menu ao clicar fora
+            const closeMenu = (e) => {
+                if (!menu.contains(e.target) && e.target !== menuBtn) {
+                    menu.style.display = "none";
+                    menu.classList.remove("open");
+                    document.removeEventListener("click", closeMenu);
+                }
+            };
+
+            // toggle menu
+            menuBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                const isOpen = menu.style.display !== "none";
+                
+                if (isOpen) {
+                    // fecha o menu
+                    menu.style.display = "none";
+                    menu.classList.remove("open");
+                    document.removeEventListener("click", closeMenu);
+                } else {
+                    // abre o menu
+                    updateMenuPosition();
+                    menu.style.display = "block";
+                    menu.classList.add("open");
+                    setTimeout(() => {
+                        document.addEventListener("click", closeMenu);
+                    }, 0);
+                }
+            });
+
+            // ações do menu
+            const menuItems = div.querySelectorAll(".menu-item");
+            menuItems.forEach(menuItem => {
+                menuItem.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    menu.style.display = "none";
+                    menu.classList.remove("open");
+                    document.removeEventListener("click", closeMenu);
+
+                    const action = menuItem.dataset.action;
+
+                    if (action === "delete") {
+                        ensureAreaLayout(areaId);
+                        LAYOUT[areaId] = LAYOUT[areaId].filter(x => x.id !== item.id);
+                        saveLayoutToStorage(LAYOUT);
+                        menu.remove();
+                        div.remove();
+                    } else if (action === "rotate") {
+                        ensureAreaLayout(areaId);
+                        const arr = LAYOUT[areaId] || [];
+                        const ref = arr.find(x => x.id === item.id);
+                        if (!ref) return;
+
+                        // inverte w e h
+                        const newW = ref.h;
+                        const newH = ref.w;
+                        
+                        // verifica se ainda cabe no stage após a rotação
+                        const stageRect = stageEl.getBoundingClientRect();
+                        const maxX = stageRect.width - newW;
+                        const maxY = stageRect.height - newH;
+                        
+                        // ajusta posição se necessário para manter dentro dos limites
+                        let newX = ref.x;
+                        let newY = ref.y;
+                        if (newX + newW > stageRect.width) {
+                            newX = Math.max(0, maxX);
+                        }
+                        if (newY + newH > stageRect.height) {
+                            newY = Math.max(0, maxY);
+                        }
+
+                        // atualiza no layout
+                        ref.w = newW;
+                        ref.h = newH;
+                        ref.x = newX;
+                        ref.y = newY;
+
+                        // atualiza visualização
+                        div.style.width = newW + "px";
+                        div.style.height = newH + "px";
+                        div.style.left = newX + "px";
+                        div.style.top = newY + "px";
+                        div.querySelector(".body").textContent = `${newW}x${newH} px`;
+
+                        // atualiza item local para o drag funcionar corretamente
+                        item.w = newW;
+                        item.h = newH;
+                        item.x = newX;
+                        item.y = newY;
+
+                        // atualiza posição do menu se estiver aberto
+                        if (menu.style.display !== "none" && menu.style.display !== "") {
+                            updateMenuPosition();
+                        }
+
+                        saveLayoutToStorage(LAYOUT);
+                    }
+                });
+            });
+
+            // move (pointer drag)
+            let dragging = false;
+            let startX = 0, startY = 0, origX = 0, origY = 0;
+
+            const onPointerMove = (ev) => {
+                if (!dragging) return;
+                
+                // calcula quanto o mouse se moveu desde o início do drag
+                const dx = ev.clientX - startX;
+                const dy = ev.clientY - startY;
+                
+                // nova posição = posição original + movimento do mouse
+                let nx = origX + dx;
+                let ny = origY + dy;
+
+                // sem snap para permitir posicionamento pixel a pixel
+                // mantém apenas o clamping dentro dos limites do stage
+                const stageRect = stageEl.getBoundingClientRect();
+                const maxX = stageRect.width - item.w;
+                const maxY = stageRect.height - item.h;
+                nx = clamp(nx, 0, Math.max(0, maxX));
+                ny = clamp(ny, 0, Math.max(0, maxY));
+
+                div.style.left = nx + "px";
+                div.style.top = ny + "px";
+
+                // atualiza posição do menu se estiver aberto
+                if (menu.style.display !== "none" && menu.style.display !== "") {
+                    updateMenuPosition();
+                }
+
+                // atualiza no layout em tempo real
+                const arr = LAYOUT[areaId] || [];
+                const ref = arr.find(x => x.id === item.id);
+                if (ref) { ref.x = nx; ref.y = ny; }
+            };
+
+            const onPointerUp = () => {
+                if (!dragging) return;
+                dragging = false;
+                window.removeEventListener("pointermove", onPointerMove);
+                window.removeEventListener("pointerup", onPointerUp);
+                saveLayoutToStorage(LAYOUT);
+            };
+
+            bar.addEventListener("pointerdown", (ev) => {
+                // não inicia drag se clicou no menu ou nos botões do menu
+                if (ev.target === menuBtn || menu.contains(ev.target) || 
+                    menuBtn.contains(ev.target)) {
+                    return;
+                }
+                
+                ev.preventDefault();
+                ev.stopPropagation();
+                dragging = true;
+                bar.setPointerCapture?.(ev.pointerId);
+
+                // guarda posição do mouse e do objeto no início do drag
+                startX = ev.clientX;
+                startY = ev.clientY;
+                origX = parseFloat(div.style.left) || 0;
+                origY = parseFloat(div.style.top) || 0;
+
+                window.addEventListener("pointermove", onPointerMove);
+                window.addEventListener("pointerup", onPointerUp);
+            });
+
+            layerEl.appendChild(div);
+        }
+
+        // ---------- Render areas ----------
+        function renderAreas(config) {
+            CURRENT_CONFIG = config;
+
+            const wrap = document.getElementById("areasWrap");
+            wrap.innerHTML = "";
+
+            const areas = config?.areas;
+            if (!Array.isArray(areas) || areas.length === 0) {
+                throw new Error(`JSON precisa ter "areas": [ ... ] com pelo menos 1 área.`);
+            }
+
+            areas.forEach((a, idx) => {
+                const areaId = a?.id ?? String(idx + 1);
+                const name = a?.name ?? `Área ${idx + 1}`;
+                const cell = parseCellSize(a?.cell ?? "6px");
+                const { cols, rows } = parseGrid(a?.grid ?? "4x8");
+                const snap = (a?.snap ?? true) === true;
+
+                const colsInt = Math.floor(cols);
+                const rowsInt = Math.floor(rows);
+                const colsFrac = cols - colsInt;
+                const rowsFrac = rows - rowsInt;
+                const totalCols = colsInt + (colsFrac > 0 ? 1 : 0);
+                const totalRows = rowsInt + (rowsFrac > 0 ? 1 : 0);
+
+                const card = document.createElement("div");
+                card.className = "area-card";
+
+                const header = document.createElement("div");
+                header.className = "area-header";
+
+                const title = document.createElement("div");
+                title.className = "area-title";
+                title.textContent = name;
+
+                const meta = document.createElement("div");
+                meta.className = "area-meta";
+                meta.textContent = `id: ${areaId} • cell: ${cell} • grid: ${cols}x${rows} • snap: ${snap ? "on" : "off"}`;
+
+                header.appendChild(title);
+                header.appendChild(meta);
+
+                // Stage
+                const stage = document.createElement("div");
+                stage.className = "stage";
+                stage.dataset.areaId = areaId;
+
+                // Grid
+                const grid = document.createElement("div");
+                grid.className = "grid";
+
+                // Templates (com fração)
+                // Calcula tamanho fracionário: converte cell para px e multiplica pela fração
+                function calcFracSize(cellCss, frac) {
+                    // Usa document.body como referência para conversão CSS -> px
+                    const cellPx = cssSizeToPx(document.body, cellCss);
+                    return (cellPx * frac) + "px";
+                }
+
+                const colsTemplateParts = [];
+                for (let i = 0; i < colsInt; i++) colsTemplateParts.push(cell);
+                if (colsFrac > 0) {
+                    const fracSize = calcFracSize(cell, colsFrac);
+                    colsTemplateParts.push(fracSize);
+                }
+                grid.style.gridTemplateColumns = colsTemplateParts.join(" ");
+
+                const rowsTemplateParts = [];
+                for (let i = 0; i < rowsInt; i++) rowsTemplateParts.push(cell);
+                if (rowsFrac > 0) {
+                    const fracSize = calcFracSize(cell, rowsFrac);
+                    rowsTemplateParts.push(fracSize);
+                }
+                grid.style.gridTemplateRows = rowsTemplateParts.join(" ");
+
+                // células
+                // Pre-calcula tamanhos fracionários para reutilizar
+                const colFracSize = colsFrac > 0 ? calcFracSize(cell, colsFrac) : null;
+                const rowFracSize = rowsFrac > 0 ? calcFracSize(cell, rowsFrac) : null;
+                
+                for (let r = 0; r < totalRows; r++) {
+                    for (let c = 0; c < totalCols; c++) {
+                        const cellDiv = document.createElement("div");
+                        
+                        // largura/altura (inteira vs fracionária)
+                        const isColFrac = (c === colsInt && colsFrac > 0);
+                        const isRowFrac = (r === rowsInt && rowsFrac > 0);
+                        const isFractional = isColFrac || isRowFrac;
+
+                        cellDiv.className = isFractional ? "cell fractional" : "cell";
+                        cellDiv.style.width = isColFrac ? colFracSize : cell;
+                        cellDiv.style.height = isRowFrac ? rowFracSize : cell;
+
+                        grid.appendChild(cellDiv);
+                    }
+                }
+
+                // Layer de itens
+                const layer = document.createElement("div");
+                layer.className = "items-layer";
+
+                stage.appendChild(grid);
+                stage.appendChild(layer);
+
+                // Drag & Drop (soltar vindo da paleta)
+                stage.addEventListener("dragover", (ev) => {
+                    ev.preventDefault();
+                    ev.dataTransfer.dropEffect = "copy";
+                });
+
+                stage.addEventListener("drop", (ev) => {
+                    ev.preventDefault();
+
+                    const paletteId = ev.dataTransfer.getData("text/paletteId");
+                    if (!paletteId) return;
+
+                    const pal = (CURRENT_CONFIG?.palette || []).find(p => p.id === paletteId);
+                    if (!pal) return;
+
+                    const { w, h } = parsePxWH(pal.size);
+                    const rect = stage.getBoundingClientRect();
+
+                    // posição do mouse relativa ao stage
+                    let x = ev.clientX - rect.left;
+                    let y = ev.clientY - rect.top;
+
+                    // posiciona o objeto exatamente onde foi solto (sem centralização)
+                    // o canto superior esquerdo do objeto fica na posição do mouse
+                    // sem snap para permitir posicionamento pixel a pixel
+
+                    // clamping dentro do stage
+                    const maxX = rect.width - w;
+                    const maxY = rect.height - h;
+                    x = clamp(x, 0, Math.max(0, maxX));
+                    y = clamp(y, 0, Math.max(0, maxY));
+
+                    const item = {
+                        id: newItemId(),
+                        paletteId,
+                        name: pal.name ?? pal.id,
+                        w, h, x, y,
+                        color: pal.color || null
+                    };
+
+                    ensureAreaLayout(areaId);
+                    LAYOUT[areaId].push(item);
+                    saveLayoutToStorage(LAYOUT);
+
+                    createPlacedDiv({
+                        areaId,
+                        layerEl: layer,
+                        stageEl: stage,
+                        cellPx,
+                        snap,
+                        item
+                    });
+                });
+
+                // montar layout existente
+                ensureAreaLayout(areaId);
+                card.appendChild(header);
+                card.appendChild(stage);
+                wrap.appendChild(card);
+
+                // depois que o stage existe, criar itens persistidos
+                const cellPx = cssSizeToPx(stage, cell);
+                (LAYOUT[areaId] || []).forEach(item => {
+                    createPlacedDiv({
+                        areaId,
+                        layerEl: layer,
+                        stageEl: stage,
+                        cellPx,
+                        snap,
+                        item
+                    });
+                });
+            });
+        }
+
+        // ---------- Main render ----------
+        function readAndRender() {
+            const err = document.getElementById("error");
+            err.textContent = "";
+            try {
+                const txt = document.getElementById("jsonInput").value;
+                const config = JSON.parse(txt);
+
+                // valida palette antes de renderizar
+                if (config.palette && !Array.isArray(config.palette)) {
+                    throw new Error(`"palette" precisa ser um array.`);
+                }
+                (config.palette || []).forEach(p => parsePxWH(p.size));
+
+                renderPalette(config.palette || []);
+                renderAreas(config);
+
+                saveJsonToStorage(txt);
+            } catch (e) {
+                err.textContent = e?.message ? String(e.message) : String(e);
+            }
+        }
+
+        function clearStorage() {
+            if (!confirm("Deseja limpar JSON e layout do storage?")) return;
+            try {
+                localStorage.removeItem(STORAGE_JSON_KEY);
+                localStorage.removeItem(STORAGE_LAYOUT_KEY);
+            } catch { }
+
+            // reseta variáveis
+            LAYOUT = {};
+            // mantém o textarea como está e só renderiza
+            readAndRender();
+        }
+
+        // ---------- Init ----------
+        const saved = loadJsonFromStorage();
+        if (saved) document.getElementById("jsonInput").value = saved;
+
+        document.getElementById("renderBtn").addEventListener("click", readAndRender);
+        document.getElementById("clearBtn").addEventListener("click", clearStorage);
+
+        // auto-save JSON (debounce)
+        let saveTimeout;
+        document.getElementById("jsonInput").addEventListener("input", () => {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const txt = document.getElementById("jsonInput").value;
+                try { JSON.parse(txt); saveJsonToStorage(txt); } catch { }
+            }, 400);
+        });
+
+        readAndRender();
+    </script>
+</body>
+
+</html>
